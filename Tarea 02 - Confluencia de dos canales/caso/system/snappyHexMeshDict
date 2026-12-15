@@ -1,0 +1,118 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  | Generado por «Bifurcación de canales» (MIH-626, UNSCH)
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      snappyHexMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#includeEtc "caseDicts/mesh/generation/snappyHexMeshDict.cfg"
+
+castellatedMesh on;
+snap            on;
+addLayers       off;
+
+geometry
+{
+    canal
+    {
+        type triSurface;
+        file "canal.stl";
+
+        regions
+        {
+            inlet       { name inlet; }
+            outlet1     { name outlet1; }
+            outlet2     { name outlet2; }
+            walls       { name walls; }
+            bottom      { name bottom; }
+            atmosphere  { name atmosphere; }
+        }
+    }
+
+    zonaNudo
+    {
+        type searchableBox;
+        min (-4.0000 -3.5000 -0.2000);
+        max (6.0000 6.5000 2.6000);
+    }
+
+    bandaLamina
+    {
+        type searchableBox;
+        min (-11.0000 -3.0000 1.2500);
+        max (10.0000 11.0000 1.9500);
+    }
+};
+
+castellatedMeshControls
+{
+    features
+    (
+        { file "canal.eMesh"; level 1; }
+    );
+
+    refinementSurfaces
+    {
+        canal
+        {
+            level (1 1);
+            patchInfo { type wall; }
+
+            regions
+            {
+                inlet       { level (1 1); patchInfo { type patch; } }
+                outlet1     { level (1 1); patchInfo { type patch; } }
+                outlet2     { level (1 1); patchInfo { type patch; } }
+                walls       { level (1 1); patchInfo { type wall; } }
+                bottom      { level (1 1); patchInfo { type wall; } }
+                atmosphere  { level (1 1); patchInfo { type patch; } }
+            }
+        }
+    }
+
+    refinementRegions
+    {
+        zonaNudo     { mode inside; levels ((1e15 2)); }
+        bandaLamina  { mode inside; levels ((1e15 2)); }
+    }
+
+    insidePoint (-4.924008 0.050008 0.826376);
+}
+
+snapControls
+{
+    nSmoothPatch        3;
+    tolerance           2.0;
+    nSolveIter          30;
+    nRelaxIter          5;
+    nFeatureSnapIter    10;
+    implicitFeatureSnap false;
+    explicitFeatureSnap true;
+}
+
+addLayersControls
+{
+    layers
+    {
+    }
+
+    relativeSizes       true;
+    expansionRatio      1.2;
+    finalLayerThickness 0.5;
+    minThickness        1e-3;
+}
+
+writeFlags
+(
+);
+
+mergeTolerance 1e-6;

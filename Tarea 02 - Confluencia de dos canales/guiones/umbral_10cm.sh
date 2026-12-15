@@ -1,0 +1,157 @@
+#!/bin/bash
+# Monta y lanza la corrida del umbral en la malla de 0.10 m.
+#
+# El caso de 0.10 m que hay en T2_v3 ya esta corrido y lleva dentro decenas de
+# carpetas de tiempo y una malla vieja. Copiarlo entero al caso del umbral
+# arrastraria todo eso, y «latestTime» acabaria buscando el instante 555 sobre
+# una malla que ya no es la misma: justo el error que rompio la corrida del
+# compañero. Asi que este guion arma primero un caso limpio con lo unico que
+# hace falta (0.orig, system y constant sin polyMesh), le pone el umbral, le
+# abre las salidas a la atmosfera, lo malla de cero y lo lanza.
+#
+# Uso:   bash umbral_10cm.sh
+set -e
+
+ORIGEN=$HOME/simulaciones/T2_v3/M1_gruesa_10cm
+LIMPIO=$HOME/simulaciones/T2_v5/base_limpia_10cm
+CASO=$HOME/simulaciones/T2_v5/U_umbral_10cm
+COTA=0.50          # identica a la de los compañeros, no tocar
+FIN=600            # con umbral el dominio tarda mas en llenarse que sin el
+
+echo "================================================================"
+echo "Umbral en la malla de 0.10 m"
+echo "================================================================"
+
+[ -d "$ORIGEN" ] || { echo "No existe $ORIGEN"; exit 1; }
+for f in ~/poner_umbral.py ~/arreglar_salidas.py ~/limpiar_campos.py; do
+    [ -f "$f" ] || { echo "Falta $f en su home"; exit 1; }
+done
+
+# ---------------------------------------------------------------- caso limpio
+echo ""
+echo "1. caso limpio (sin carpetas de tiempo ni malla vieja)"
+rm -rf "$LIMPIO"
+mkdir -p "$LIMPIO/constant"
+cp -r "$ORIGEN/system" "$LIMPIO"/
+for d in "$ORIGEN"/constant/*; do
+    [ "$(basename "$d")" = polyMesh ] || cp -r "$d" "$LIMPIO/constant"/
+done
+
+# El caso de 10 cm no tiene 0.orig: tiene 0, y dentro de 0 el campo
+# alpha.water ya esta escrito celda a celda por setFields sobre la malla
+# vieja (nonuniform List<scalar> con tantos valores como celdas tenia).
+# El campo limpio es alpha.water.orig. Los demas (U, k, epsilon, nut, p_rgh)
+# nunca se tocaron, porque el solver escribe en carpetas de tiempo nuevas.
+if [ -d "$ORIGEN/0.orig" ]; then
+    cp -r "$ORIGEN/0.orig" "$LIMPIO"/
+else
+    cp -r "$ORIGEN/0" "$LIMPIO/0.orig"
+    [ -f "$LIMPIO/0.orig/alpha.water.orig" ] || {
+        echo "   No hay 0.orig ni 0/alpha.water.orig; pare y avise"; exit 1; }
+    cp "$LIMPIO/0.orig/alpha.water.orig" "$LIMPIO/0.orig/alpha.water"
+    echo "   0.orig reconstruido desde 0 con alpha.water.orig"
+fi
+
+# Algun campo puede llevar un internalField con un valor por celda de la malla
+# vieja: un campo ya resuelto que acabo escrito encima de la condicion inicial.
+# Eso no se arregla, pero el archivo uniforme original es el mismo en todos los
+# casos (misma geometria, mismos parches, mismo caudal), asi que se toma
+# prestado del primer caso que lo tenga limpio.
+DONANTES="$HOME/simulaciones/T2_v4/G1_gruesa_20cm
+$HOME/simulaciones/T2_v4/G2_media_14cm
+$HOME/simulaciones/T2_v3b/G1_gruesa_20cm
+$HOME/simulaciones/T2_v3b/G2_media_14cm
+$HOME/simulaciones/T2_v2/M1_gruesa_10cm"
+
+echo ""
+for campo in "$LIMPIO"/0.orig/*; do
+    n=$(basename "$campo")
+    grep -q "^internalField *nonuniform" "$campo" 2>/dev/null || continue
+    echo "   $n tiene un internalField por celda; buscando uno limpio"
+    hallado=""
+    while read -r c; do
+        [ -f "$c/0/$n" ] || continue
+        grep -q "^internalField *uniform" "$c/0/$n" || continue
+        cp "$c/0/$n" "$campo"
+        hallado=$c
+        echo "      tomado de $c"
+        break
+    done <<< "$DONANTES"
+    [ -n "$hallado" ] || {
+        echo "      ningun caso tiene un $n limpio. Pare y avise."; exit 1; }
+done
+
+# y ahora las listas por cara de los contornos, que si se devuelven a uniforme
+echo ""
+python3 ~/limpiar_campos.py "$LIMPIO/0.orig"
+rm -f "$LIMPIO"/0.orig/*.bak
+
+echo "   $(du -sh "$LIMPIO" | cut -f1)   $(ls "$LIMPIO/constant" | tr '\n' ' ')"
+[ -f "$LIMPIO/constant/geometry/canal.stl" ] || {
+    echo "   No esta constant/geometry/canal.stl; pare y avise"; exit 1; }
+
+# -------------------------------------------------------------------- umbral
+echo ""
+echo "2. umbral a $COTA m"
+rm -rf "$CASO"
+python3 ~/poner_umbral.py "$LIMPIO" "$CASO" "$COTA"
+
+# ------------------------------------------------- salidas a la atmosfera
+echo ""
+echo "3. salidas abiertas a la atmosfera"
+python3 ~/arreglar_salidas.py "$CASO"
+
+# -------------------------------------------------------------- controlDict
+echo ""
+echo "4. controlDict"
+cd "$CASO"
+foamDictionary system/controlDict -entry startFrom  -set startTime
+foamDictionary system/controlDict -entry startTime  -set 0
+foamDictionary system/controlDict -entry stopAt     -set endTime
+foamDictionary system/controlDict -entry endTime    -set $FIN
+foamDictionary system/controlDict -entry maxDeltaT  -set 0.01
+
+# ------------------------------------------------------------------- mallado
+echo ""
+echo "5. mallado (unos minutos)"
+[ -f system/surfaceFeaturesDict ] && surfaceFeatures > log.surfaceFeatures 2>&1
+blockMesh                 > log.blockMesh 2>&1
+snappyHexMesh -overwrite  > log.snappyHexMesh 2>&1
+checkMesh                 > log.checkMesh 2>&1
+echo "   celdas : $(grep -m1 'cells:' log.checkMesh)"
+echo "   calidad: $(grep -m1 'Mesh OK\|Failed' log.checkMesh)"
+
+echo ""
+echo "6. areas de los parches (el umbral tiene que notarse)"
+grep -A3 -E "^ *(inlet|outlet1|outlet2)" log.checkMesh | grep -E "inlet|outlet|Area" || true
+
+# -------------------------------------------------------------- condiciones
+echo ""
+echo "7. campos iniciales"
+rm -rf 0
+cp -r 0.orig 0
+setFields > log.setFields 2>&1
+tail -2 log.setFields
+
+# ------------------------------------------------------------------- lanzar
+echo ""
+echo "8. lanzando"
+nohup foamRun > log.foamRun 2>&1 &
+PID=$!
+sleep 25
+echo ""
+if kill -0 $PID 2>/dev/null; then
+    echo "================================================================"
+    echo "EN MARCHA   PID $PID   caso $CASO"
+    echo "================================================================"
+    tail -3 log.foamRun
+    echo ""
+    echo "Para seguirla:   python3 ~/avance.py $CASO"
+    echo "Para pararla:    cd $CASO && foamDictionary system/controlDict -entry stopAt -set writeNow"
+else
+    echo "================================================================"
+    echo "NO ARRANCO. Las ultimas lineas del log:"
+    echo "================================================================"
+    tail -20 log.foamRun
+    exit 1
+fi

@@ -1,0 +1,59 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  | Generado por «Bifurcación de canales» (MIH-626, UNSCH)
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+convertToMeters 1;
+
+vertices
+(
+    (-11.076720 -3.076720 -1.743280)
+    (10.203280 -3.076720 -1.743280)
+    (10.203280 11.483280 -1.743280)
+    (-11.076720 11.483280 -1.743280)
+    (-11.076720 -3.076720 4.416720)
+    (10.203280 -3.076720 4.416720)
+    (10.203280 11.483280 4.416720)
+    (-11.076720 11.483280 4.416720)
+);
+
+blocks
+(
+    hex (0 1 2 3 4 5 6 7) (38 26 11) simpleGrading (1 1 1)
+);
+
+edges
+(
+);
+
+boundary
+(
+    fondo
+    {
+        type patch;
+        faces
+        (
+            (0 3 2 1)
+            (4 5 6 7)
+            (0 4 7 3)
+            (1 2 6 5)
+            (0 1 5 4)
+            (3 7 6 2)
+        );
+    }
+);
+
+mergePatchPairs
+(
+);

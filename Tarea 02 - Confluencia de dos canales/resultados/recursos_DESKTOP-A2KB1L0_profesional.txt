@@ -1,0 +1,144 @@
+================================================================
+ RECURSOS DE CALCULO Y CALIDAD DE MALLA - Trabajo 2 (MIH-626)
+================================================================
+
+----------------------------------------------------------------
+MAQUINA
+----------------------------------------------------------------
+equipo          : DESKTOP-A2KB1L0
+usuario         : profesional
+fecha del informe: 2026-12-13 19:37
+procesador      : Intel(R) Core(TM) i7-7500U CPU @ 2.70GHz
+nucleos fisicos : 2
+hilos totales   : 4
+frecuencia max  : 
+memoria RAM     : 4.8 GiB
+sistema         : Linux 6.18.58.1-microsoft-standard-WSL2
+entorno         : WSL, distribucion Ubuntu
+OpenFOAM        : 13 (Foundation, /opt/openfoam13)
+
+NOTA: las simulaciones de este trabajo se ejecutaron en serie, en un
+unico nucleo. Los hilos totales son los de la maquina, no los usados.
+
+Se encontraron 9 caso(s).
+
+----------------------------------------------------------------
+CASO: /home/profesional/simulaciones/T2_v3/M1_gruesa_10cm
+----------------------------------------------------------------
+   logs del solver  : 4  (log.foamRun log.foamRun.4 log.foamRun.3 log.foamRun.2 )
+   tiempo simulado  : 60.00653595s a 555.31971032s s
+   pasos de tiempo  : 192305
+   ExecutionTime    : 237492 s   = 65:58:12
+   ritmo            : 479.5 s de calculo por s simulado
+   celdas              : 175238
+   no ortogonalidad max: 54.030399   media: 4.169729
+   oblicuidad max      : 1.8363346
+   relacion de aspecto : 9.9640527
+   volumen min / max   : 0.00016114013 / 0.0099816148
+   veredicto checkMesh : Failed 2 mesh checks.
+
+----------------------------------------------------------------
+CASO: /home/profesional/simulaciones/T2_v3b/G1_gruesa_20cm
+----------------------------------------------------------------
+   logs del solver  : 2  (log.foamRun.2 log.foamRun )
+   tiempo simulado  : 0.001199904s a 300s s
+   pasos de tiempo  : 9685
+   ExecutionTime    : 2399 s   = 0:39:58
+   ritmo            : 8.0 s de calculo por s simulado
+   celdas              : 23928
+   no ortogonalidad max: 41.793725   media: 5.3416977
+   oblicuidad max      : 1.7647777
+   relacion de aspecto : 9.9641498
+   volumen min / max   : 0.0012518189 / 0.076278059
+   veredicto checkMesh : Failed 2 mesh checks.
+
+----------------------------------------------------------------
+CASO: /home/profesional/simulaciones/T2_v3b/G2_media_14cm
+----------------------------------------------------------------
+   logs del solver  : 2  (log.foamRun.2 log.foamRun )
+   tiempo simulado  : 0.001199904s a 250s s
+   pasos de tiempo  : 2789
+   ExecutionTime    : 2326 s   = 0:38:45
+   ritmo            : 9.3 s de calculo por s simulado
+   celdas              : 64827
+   no ortogonalidad max: 38.494524   media: 5.1801224
+   oblicuidad max      : 3.5641335
+   relacion de aspecto : 9.3406428
+   volumen min / max   : 0.0002738195 / 0.02664468
+   veredicto checkMesh : Failed 2 mesh checks.
+
+----------------------------------------------------------------
+CASO: /home/profesional/simulaciones/T2_v4/N1_h100
+----------------------------------------------------------------
+   calculo          : no hay log.foamRun
+   calidad de malla : no hay log.checkMesh
+
+----------------------------------------------------------------
+CASO: /home/profesional/simulaciones/T2_v4/N2_h220
+----------------------------------------------------------------
+   calculo          : no hay log.foamRun
+   calidad de malla : no hay log.checkMesh
+
+----------------------------------------------------------------
+CASO: /home/profesional/simulaciones/T2_v5/U_umbral_14cm
+----------------------------------------------------------------
+   logs del solver  : 1  (log.foamRun )
+   tiempo simulado  : 0.001199904s a 200s s
+   pasos de tiempo  : 20008
+   ExecutionTime    : 9204 s   = 2:33:23
+   ritmo            : 46.0 s de calculo por s simulado
+   celdas              : 64545
+   no ortogonalidad max: 45.307853   media: 5.2617812
+   oblicuidad max      : 3.5495843
+   relacion de aspecto : 7.2856519
+   volumen min / max   : 0.00027316813 / 0.031909363
+   veredicto checkMesh : Mesh OK
+
+----------------------------------------------------------------
+CASO: /home/profesional/simulaciones/T2_v5/U_umbral_20cm_c80
+----------------------------------------------------------------
+   logs del solver  : 1  (log.foamRun )
+   tiempo simulado  : 0.001199904s a 200s s
+   pasos de tiempo  : 27556
+   ExecutionTime    : 3458 s   = 0:57:37
+   ritmo            : 17.3 s de calculo por s simulado
+   celdas              : 24009
+   no ortogonalidad max: 41.793713   media: 5.3344848
+   oblicuidad max      : 1.7647774
+   relacion de aspecto : 9.9641498
+   volumen min / max   : 0.0012891021 / 0.076277923
+   veredicto checkMesh : Mesh OK
+
+----------------------------------------------------------------
+CASO: /home/profesional/simulaciones/T2_v5/U_umbral_10cm
+----------------------------------------------------------------
+   logs del solver  : 1  (log.foamRun )
+   tiempo simulado  : 0.001199904s a 1.12021382s s
+   pasos de tiempo  : 2062
+   ExecutionTime    : 2671 s   = 0:44:31
+   ritmo            : 2387.2 s de calculo por s simulado
+   celdas              : 175208
+   no ortogonalidad max: 52.334028   media: 4.2261252
+   oblicuidad max      : 1.8363346
+   relacion de aspecto : 9.9640254
+   volumen min / max   : 0.00011100892 / 0.010500897
+   veredicto checkMesh : Mesh OK
+
+----------------------------------------------------------------
+CASO: /home/profesional/simulaciones/T2_v5/U_umbral_14cm_c80
+----------------------------------------------------------------
+   logs del solver  : 1  (log.foamRun )
+   tiempo simulado  : 0.001199904s a 3.2757237448855099s s
+   pasos de tiempo  : 2059
+   ExecutionTime    : 1076 s   = 0:17:56
+   ritmo            : 328.6 s de calculo por s simulado
+   celdas              : 65803
+   no ortogonalidad max: 51.400367   media: 5.1562832
+   oblicuidad max      : 3.564461
+   relacion de aspecto : 14.931487
+   volumen min / max   : 0.00027381997 / 0.02682039
+   veredicto checkMesh : Mesh OK
+
+----------------------------------------------------------------
+FIN DEL INFORME
+----------------------------------------------------------------

@@ -1,0 +1,9 @@
+# directorios de tiempo y malla generada: se reconstruyen con blockMesh y snappyHexMesh
+caso/[0-9]*/
+caso/constant/polyMesh/
+caso/processor*/
+# archivos temporales
+*.bak
+*~
+.DS_Store
+Thumbs.db

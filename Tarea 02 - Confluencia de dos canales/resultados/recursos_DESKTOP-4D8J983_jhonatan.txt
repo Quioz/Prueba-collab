@@ -1,0 +1,42 @@
+================================================================
+ RECURSOS DE CALCULO Y CALIDAD DE MALLA - Trabajo 2 (MIH-626)
+================================================================
+
+----------------------------------------------------------------
+MAQUINA
+----------------------------------------------------------------
+equipo          : DESKTOP-4D8J983
+usuario         : jhonatan
+fecha del informe: 2026-12-14 06:42
+procesador      : 13th Gen Intel(R) Core(TM) i7-13650HX
+nucleos fisicos : 10
+hilos totales   : 20
+frecuencia max  : 
+memoria RAM     : 5.6 GiB
+sistema         : Linux 6.18.58.1-microsoft-standard-WSL2
+entorno         : WSL, distribucion Ubuntu-22.04
+OpenFOAM        : 13 (Foundation, /opt/openfoam13)
+
+NOTA: las simulaciones de este trabajo se ejecutaron en serie, en un
+unico nucleo. Los hilos totales son los de la maquina, no los usados.
+
+Se encontraron 1 caso(s).
+
+----------------------------------------------------------------
+CASO: /home/jhonatan/simulacion/T2_v3/U_umbral_14cm
+----------------------------------------------------------------
+   logs del solver  : 1  (log.foamRun )
+   tiempo simulado  : 0.001199904s a 300s s
+   pasos de tiempo  : 30008
+   ExecutionTime    : 4971 s   = 1:22:51
+   ritmo            : 16.6 s de calculo por s simulado
+   celdas              : 64545
+   no ortogonalidad max: 45.307841   media: 5.2614291
+   oblicuidad max      : 3.5435442
+   relacion de aspecto : 7.2926915
+   volumen min / max   : 0.00027206879 / 0.031909242
+   veredicto checkMesh : Failed 2 mesh checks.
+
+----------------------------------------------------------------
+FIN DEL INFORME
+----------------------------------------------------------------
